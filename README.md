@@ -9,6 +9,36 @@ Initial website redesign and a reversible static deployment package for https://
 - Repository: `lllidon/fooladmachine`
 - Production strategy: upload a standalone HTML file; no Node.js process, PHP dependency in the new page, build step, or frontend framework runtime is required on the host.
 
+## Run locally
+
+Requirements: Node.js 18 or newer and npm.
+
+```bash
+git clone https://github.com/lllidon/fooladmachine.git
+cd fooladmachine
+npm install
+npm run dev
+```
+
+Open `http://127.0.0.1:3000` in your browser. Stop the local server with `Ctrl+C`.
+
+This repository uses a zero-dependency Node.js preview server. The server reads the same `directadmin-upload/index.html` file that is intended for DirectAdmin, so the local preview and upload artifact stay in sync. You do not need to install Next.js, React, Vite, or any global npm package.
+
+To use another port:
+
+```bash
+PORT=3001 npm run dev
+```
+
+On Windows PowerShell:
+
+```powershell
+$env:PORT=3001
+npm run dev
+```
+
+The `/health` endpoint returns `ok` for a simple server check.
+
 ## Deployment package
 
 The upload-ready folder is:
