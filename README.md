@@ -1,40 +1,52 @@
 # Foolad Machine Website
 
-Headless WordPress + Next.js static export frontend for https://www.fooladmachine.com/.
+Initial website redesign and a reversible static deployment package for https://www.fooladmachine.com/.
 
-## Hosting decision
+## Confirmed hosting constraints
 
-The production host is DirectAdmin shared hosting without a Node.js runtime. The frontend must therefore be built outside the hosting account and deployed as static files.
+- Hosting panel: DirectAdmin
+- Node.js runtime: unavailable
+- Repository: `lllidon/fooladmachine`
+- Production strategy: upload a standalone HTML file; no Node.js process, PHP dependency in the new page, build step, or frontend framework runtime is required on the host.
 
-## Architecture
+## Deployment package
 
-- WordPress remains the CMS and source of truth for pages, posts, media, and editorial content.
-- Next.js App Router with TypeScript provides the React frontend.
-- `output: "export"` produces the static `out/` directory.
-- WordPress REST API is queried at build time; no WordPress credentials or secrets are shipped to the browser.
-- All public routes must be generated during the build. Dynamic routes use `generateStaticParams()`.
-- Images use remote URLs or a custom/static strategy; the default Next.js image optimizer is not available in static export.
+The upload-ready folder is:
 
-## Deployment outline
+```
+directadmin-upload/
+└── index.html
+```
 
-1. Back up the current WordPress site and document its URL structure.
-2. Verify public REST API endpoints and inventory all public content types, pages, media, menus, and taxonomies.
-3. Implement the frontend while preserving existing canonical paths and metadata.
-4. Run production build and link/content checks outside DirectAdmin.
-5. Upload the contents of `out/` to the domain document root (usually `public_html/`) after confirming the actual document root in DirectAdmin.
-6. Keep a complete backup of the current document root and a rollback procedure.
-7. Validate HTTPS, redirects, 404 handling, forms, mobile layouts, canonical URLs, sitemap, robots.txt, and representative old URLs.
+The folder intentionally contains only `index.html`. CSS and page structure are embedded in that file. Images currently load from existing public WordPress media URLs. The WordPress installation, its PHP files, database, uploads, plugins, and admin panel are not included in this package and must not be deleted or overwritten.
 
-## Static export constraints
+## Reversible activation
 
-Static export does not support request-time server features such as SSR, ISR, Server Actions, request-dependent Route Handlers, or on-demand generation of unknown dynamic paths. Content changes in WordPress require a new build and deployment.
+The intended activation is to place `index.html` in the domain document root while keeping the existing `index.php` and all WordPress files intact. Apache must resolve `index.html` before `index.php` while the new page is active (for example, through the existing `DirectoryIndex index.html index.php` setting in the site's existing Apache configuration). Do not replace the existing `.htaccess` wholesale. Confirm the effective document root and current rewrite rules before changing it.
 
-## Current blockers to implementation
+Rollback: remove or rename only the deployed `index.html`. With the original `index.php` and WordPress files untouched, the existing WordPress site can become the directory index again. If a temporary DirectoryIndex change was made, it can also be reverted to the original order.
 
-- Confirm the WordPress REST API is reachable from the build environment and identify the actual custom post types / taxonomies used by the site.
-- The GitHub repository was empty at initial inspection; this README establishes the initial commit.
-- Confirm the exact DirectAdmin document root and whether the existing WordPress installation is in the domain root or a subdirectory before deployment.
+## WordPress REST API finding
 
-## Safety
+A public WordPress REST API response was supplied and inspected. It confirms that the API is returning page data with rendered Elementor HTML, metadata, and absolute media URLs under `/wp-content/uploads/`. The supplied sample is a page titled «هنرستان فنی فولاد ماشین», not proof that the homepage and all public content have been inventoried. The API can therefore be used as a content source, but route, media, menu, and content-type discovery remains a follow-up task.
 
-Do not overwrite the live document root until a restorable backup exists and the static build has passed validation.
+## Current page scope
+
+The initial page is a responsive Persian RTL landing-page concept. It includes a company introduction, initial engineering/forging/manufacturing capability sections, a process overview, and a technical-school section. Text and sections that are not verified against approved company materials are provisional and must be reviewed before production activation.
+
+## Next implementation steps
+
+1. Inspect the live homepage, current navigation, all public page routes, and existing SEO metadata.
+2. Inventory WordPress REST API pages, posts, media, custom post types, and taxonomies.
+3. Replace provisional text with verified company content and map every legacy URL.
+4. Test the standalone HTML and all remote media on desktop and mobile.
+5. Back up the current document root and database before deployment.
+6. Confirm Apache DirectoryIndex behavior and deploy only `index.html`.
+7. Verify homepage, WordPress admin, REST API, old URLs, HTTPS, and rollback.
+
+## Safety and compatibility
+
+- Never upload the repository root to the live host.
+- Never delete or overwrite `index.php`, `wp-admin/`, `wp-includes/`, `wp-content/`, or the existing `.htaccess`.
+- The package currently consists of one HTML file, with media loaded from the current WordPress site. It is not yet a full offline mirror.
+- The initial page is a design/implementation baseline, not a final content-approved production release.
